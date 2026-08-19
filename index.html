@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مضرب - تعریف و پیدا کردن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF9F5; --ink:#2E2A3D;
+    --rose:#F26B8A; --rose-l:#FDE2E8;
+    --lav:#8B7FD6; --lav-l:#EAE6FB;
+    --teal:#2FBFB0; --teal-l:#DDF5F2;
+    --gold:#F4B740; --gold-l:#FCEBC4;
+    --sky:#4C9FE0; --sky-l:#DDEEFB;
+    --scale:1;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{ width:100%; height:100%; font-family:'Vazirmatn', sans-serif; background:#CFCBD8; color:var(--ink); overflow:hidden; }
+  .viewport{ width:100vw; height:100vh; position:relative; display:flex; align-items:center; justify-content:center; }
+  .stage{
+    width:1920px; height:1080px; flex:none; padding:56px 80px; display:none; flex-direction:column;
+    position:absolute;
+    background: radial-gradient(circle at 6% 8%, var(--rose-l) 0%, transparent 36%),
+                radial-gradient(circle at 96% 10%, var(--gold-l) 0%, transparent 34%),
+                radial-gradient(circle at 92% 94%, var(--teal-l) 0%, transparent 38%),
+                radial-gradient(circle at 4% 92%, var(--lav-l) 0%, transparent 38%),
+                var(--cream);
+    transform-origin:center center; transform:scale(var(--scale));
+  }
+  .stage.active{ display:flex; }
+  .stage-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  .stage-title{ font-size:54px; font-weight:900; color:var(--lav); }
+  .stage-tag{ font-size:22px; font-weight:800; color:#fff; background:var(--rose); padding:12px 30px; border-radius:999px; }
+  .eyebrow{ font-size:24px; font-weight:800; color:var(--teal); background:var(--teal-l); padding:9px 26px; border-radius:999px; }
+  .spark{ position:absolute; font-size:34px; color:var(--gold); opacity:.7; }
+
+  /* SLIDE 1: COVER */
+  #s1 .cover-wrap{ flex:1; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:38px; width:100%; }
+  #s1 h1{ font-size:92px; font-weight:900; text-align:right; width:100%; color:var(--rose); }
+  .cover-sub{ font-size:32px; font-weight:700; color:var(--lav); }
+  .topic-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:22px; width:100%; margin-top:8px; }
+  .topic-card{ border-radius:24px; padding:30px 22px; color:#fff; display:flex; flex-direction:column; align-items:flex-end; gap:12px; box-shadow:0 8px 0 rgba(0,0,0,.08); text-align:right; }
+  .topic-card .ic{ font-size:38px; }
+  .topic-card .txt{ font-size:24px; font-weight:800; }
+  .t1{background:var(--rose);} .t2{background:var(--lav);} .t3{background:var(--teal);} .t4{background:var(--sky);}
+
+  .content-wrap{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:32px; }
+  .instruction{ background:#fff; border-radius:22px; padding:26px 42px; font-size:29px; font-weight:700; text-align:right; box-shadow:0 6px 0 rgba(0,0,0,.05); }
+  .rule-box{ background:var(--ink); border-radius:20px; padding:26px 40px; color:#fff; font-size:27px; font-weight:600; text-align:right; line-height:1.8; }
+
+  /* MULTIPLICATION CHAIN */
+  .mult-chain{ display:flex; direction:ltr; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; }
+  .mult-step{ background:#fff; border-radius:18px; padding:16px 22px; font-size:34px; font-weight:900; box-shadow:0 6px 0 rgba(0,0,0,.06); direction:ltr; }
+  .mult-step .res{ color:var(--rose); }
+  .mult-arrow{ font-size:26px; color:var(--lav); }
+
+  /* NUMBER BUBBLE ROW (for multiples list) */
+  .bubble-row{ display:flex; direction:ltr; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .bubble{ width:110px; height:110px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:900; color:#fff; box-shadow:0 6px 0 rgba(0,0,0,.08); }
+
+  /* SLIDE 4: KEY FACTS */
+  .fact-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  .fact-card{ background:#fff; border-radius:22px; padding:30px 24px; text-align:center; box-shadow:0 6px 0 rgba(0,0,0,.06); display:flex; flex-direction:column; gap:14px; align-items:center; }
+  .fact-ic{ font-size:48px; }
+  .fact-txt{ font-size:24px; font-weight:800; line-height:1.6; }
+
+  /* SLIDE 5: CHECK MULTIPLE */
+  .check-wrap{ display:flex; flex-direction:column; gap:28px; align-items:center; }
+  .check-expr{ font-size:56px; font-weight:900; direction:ltr; }
+  .check-expr .div{ color:var(--sky); }
+  .check-result{ font-size:32px; font-weight:900; color:var(--teal); background:var(--teal-l); padding:16px 34px; border-radius:16px; }
+
+  /* SAMPLE QUESTIONS */
+  .q-grid{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:22px; align-content:center; }
+  .q-card{ background:#fff; border-radius:18px; padding:26px 30px; display:flex; align-items:center; gap:20px; box-shadow:0 6px 0 rgba(0,0,0,.05); }
+  .q-num{ width:54px; height:54px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; font-size:26px; font-weight:800; }
+  .q-text{ font-size:26px; font-weight:700; text-align:right; }
+  .qc0{background:var(--rose);} .qc1{background:var(--lav);} .qc2{background:var(--teal);}
+  .qc3{background:var(--sky);} .qc4{background:#F06292;} .qc5{background:var(--gold); color:var(--ink) !important;}
+
+  .nav{ position:fixed; bottom:22px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:18px;
+    background:rgba(46,42,61,.9); backdrop-filter:blur(6px); padding:12px 22px; border-radius:999px; z-index:50; }
+  .nav button{ background:var(--gold); border:none; color:var(--ink); font-weight:900; width:46px; height:46px; border-radius:50%; font-size:24px; cursor:pointer; }
+  .dots{ display:flex; gap:8px; }
+  .dot{ width:11px; height:11px; border-radius:50%; background:#a89fc2; cursor:pointer; }
+  .dot.active{ background:var(--gold); width:26px; border-radius:6px; }
+  .nav .label{ color:#fff; font-size:16px; font-weight:800; min-width:60px; text-align:center; direction:ltr; unicode-bidi:isolate; }
+</style>
+</head>
+<body>
+<div class="viewport">
+
+  <!-- SLIDE 1: COVER -->
+  <div class="stage active" id="s1">
+    <span class="spark" style="top:50px; left:70px;">✦</span>
+    <span class="spark" style="bottom:80px; left:140px;">✧</span>
+    <span class="spark" style="top:100px; right:400px;">✦</span>
+    <div class="stage-header">
+      <span class="eyebrow">ریاضی ششم دبستان</span>
+      <span class="stage-tag">مضرب</span>
+    </div>
+    <div class="cover-wrap">
+      <h1>مضرب چیست؟</h1>
+      <div class="cover-sub">تعریف مضرب و روش پیدا کردنِ آن</div>
+      <div class="topic-grid">
+        <div class="topic-card t1"><span class="ic">📖</span><span class="txt">تعریف مضرب</span></div>
+        <div class="topic-card t2"><span class="ic">🔍</span><span class="txt">پیدا کردن مضرب‌ها</span></div>
+        <div class="topic-card t3"><span class="ic">💡</span><span class="txt">نکات مهم</span></div>
+        <div class="topic-card t4"><span class="ic">✅</span><span class="txt">تشخیص مضرب بودن</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: DEFINITION -->
+  <div class="stage" id="s2">
+    <div class="stage-header">
+      <span class="stage-title">تعریف مضرب 📖</span>
+      <span class="stage-tag">موضوع ۱ از ۴</span>
+    </div>
+    <div class="content-wrap">
+      <div class="instruction">وقتی عددی را در ۱، ۲، ۳، ۴ و ... ضرب می‌کنیم، حاصل‌ضرب‌ها را «مضرب» آن عدد می‌نامیم.</div>
+      <div class="mult-chain">
+        <div class="mult-step">۳ × ۱ = <span class="res">۳</span></div>
+        <span class="mult-arrow">،</span>
+        <div class="mult-step">۳ × ۲ = <span class="res">۶</span></div>
+        <span class="mult-arrow">،</span>
+        <div class="mult-step">۳ × ۳ = <span class="res">۹</span></div>
+        <span class="mult-arrow">،</span>
+        <div class="mult-step">۳ × ۴ = <span class="res">۱۲</span></div>
+        <span class="mult-arrow">،</span>
+        <div class="mult-step">۳ × ۵ = <span class="res">۱۵</span></div>
+      </div>
+      <div class="instruction" style="background:var(--rose-l); color:var(--rose);">پس مضرب‌های ۳ عبارت‌اند از: ۳، ۶، ۹، ۱۲، ۱۵، ...</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: FINDING MULTIPLES -->
+  <div class="stage" id="s3">
+    <div class="stage-header">
+      <span class="stage-title">پیدا کردن مضرب‌های یک عدد 🔍</span>
+      <span class="stage-tag">موضوع ۲ از ۴</span>
+    </div>
+    <div class="content-wrap">
+      <div class="instruction">برای پیدا کردن مضرب‌های عدد ۴، آن را به‌ترتیب در ۱، ۲، ۳، ۴ و ۵ ضرب می‌کنیم:</div>
+      <div class="mult-chain">
+        <div class="mult-step">۴×۱=<span class="res">۴</span></div>
+        <div class="mult-step">۴×۲=<span class="res">۸</span></div>
+        <div class="mult-step">۴×۳=<span class="res">۱۲</span></div>
+        <div class="mult-step">۴×۴=<span class="res">۱۶</span></div>
+        <div class="mult-step">۴×۵=<span class="res">۲۰</span></div>
+      </div>
+      <div class="bubble-row">
+        <span class="bubble" style="background:var(--rose);">۴</span>
+        <span class="bubble" style="background:var(--lav);">۸</span>
+        <span class="bubble" style="background:var(--teal);">۱۲</span>
+        <span class="bubble" style="background:var(--sky);">۱۶</span>
+        <span class="bubble" style="background:var(--gold); color:var(--ink);">۲۰</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: KEY FACTS -->
+  <div class="stage" id="s4">
+    <div class="stage-header">
+      <span class="stage-title">نکات مهم درباره‌ی مضرب 💡</span>
+      <span class="stage-tag">موضوع ۳ از ۴</span>
+    </div>
+    <div class="content-wrap">
+      <div class="fact-grid">
+        <div class="fact-card"><span class="fact-ic">🔢</span><span class="fact-txt">هر عدد، مضرب خودش است<br>(چون در ۱ ضرب می‌شود)</span></div>
+        <div class="fact-card"><span class="fact-ic">♾️</span><span class="fact-txt">مضرب‌های هر عدد، بی‌شمار (نامتناهی) هستند</span></div>
+        <div class="fact-card"><span class="fact-ic">🔗</span><span class="fact-txt">هر عددی، مضربِ عدد ۱ است</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: CHECKING IF A NUMBER IS A MULTIPLE -->
+  <div class="stage" id="s5">
+    <div class="stage-header">
+      <span class="stage-title">آیا این عدد، مضربِ آن عدد است؟ ✅</span>
+      <span class="stage-tag">موضوع ۴ از ۴</span>
+    </div>
+    <div class="content-wrap">
+      <div class="instruction">اگر عددی بر عدد دیگر، بدون باقی‌مانده تقسیم شود، مضرب آن است.</div>
+      <div class="check-wrap">
+        <div class="check-expr">۲۴ <span class="div">÷</span> ۶ = ۴</div>
+        <div class="check-result">تقسیم بدون باقی‌مانده انجام شد ← پس ۲۴ مضربِ ۶ است ✔</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: SAMPLE QUESTIONS -->
+  <div class="stage" id="s6">
+    <div class="stage-header">
+      <span class="stage-title">نمونه سؤال‌ها</span>
+      <span class="stage-tag">جمع‌بندی</span>
+    </div>
+    <div class="q-grid">
+      <div class="q-card"><span class="q-num qc0">۱</span><span class="q-text">مضرب‌های عدد ۵ را تا مضربِ پنجم بنویسید.</span></div>
+      <div class="q-card"><span class="q-num qc1">۲</span><span class="q-text">آیا عدد ۳۶ مضربِ ۹ است؟ چرا؟</span></div>
+      <div class="q-card"><span class="q-num qc2">۳</span><span class="q-text">سه مضربِ اول عدد ۷ را پیدا کنید.</span></div>
+      <div class="q-card"><span class="q-num qc3">۴</span><span class="q-text">کدام‌یک از عددهای ۱۸، ۲۵، ۳۰ مضربِ ۵ هستند؟</span></div>
+      <div class="q-card"><span class="q-num qc4">۵</span><span class="q-text">آیا مضرب‌های یک عدد پایان دارند؟ توضیح دهید.</span></div>
+      <div class="q-card"><span class="q-num qc5">۶</span><span class="q-text">کوچک‌ترین مضربِ هر عدد، چه عددی است؟</span></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="prevBtn">›</button>
+    <div class="dots" id="dots"></div>
+    <button id="nextBtn">‹</button>
+    <span class="label" id="label">۱ / ۶</span>
+  </div>
+</div>
+
+<script>
+  var slides = document.querySelectorAll('.stage');
+  var dotsWrap = document.getElementById('dots');
+  var current = 0;
+  var fa = ['۱','۲','۳','۴','۵','۶'];
+
+  slides.forEach(function(s, i){
+    var d = document.createElement('div');
+    d.className = 'dot' + (i===0 ? ' active' : '');
+    d.addEventListener('click', function(){ goTo(i); });
+    dotsWrap.appendChild(d);
+  });
+
+  function goTo(i){
+    if(i < 0) i = slides.length - 1;
+    if(i >= slides.length) i = 0;
+    slides[current].classList.remove('active');
+    dotsWrap.children[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    dotsWrap.children[current].classList.add('active');
+    document.getElementById('label').textContent = fa[current] + ' / ' + fa[slides.length-1];
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(current - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(current + 1); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowLeft') goTo(current - 1);
+    if(e.key === 'ArrowRight') goTo(current + 1);
+  });
+
+  function fitStage(){
+    var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    document.documentElement.style.setProperty('--scale', scale);
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('load', fitStage);
+  fitStage();
+</script>
+</body>
+</html>
